@@ -1,0 +1,213 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | OliveCart</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .cart-page {
+            padding: 60px 8%;
+            min-height: 70vh;
+        }
+
+        .cart-page h1 {
+            font-family: 'Playfair Display', serif;
+            color: #243729;
+            font-size: 42px;
+            margin-bottom: 35px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            background: white;
+            padding: 20px;
+            margin-bottom: 18px;
+            border: 1px solid #e8e3d7;
+        }
+
+        .cart-item img {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+        }
+
+        .cart-item h3 {
+            color: #344C38;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .cart-item p {
+            margin-top: 10px;
+            color: #B99A5A;
+        }
+
+        .cart-item form {
+            margin-top: 12px;
+        }
+
+        .cart-item input {
+            width: 65px;
+            padding: 8px;
+        }
+
+        .cart-item button {
+            padding: 9px 15px;
+            background: #344C38;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        .remove-btn {
+            background: #9b3c32 !important;
+        }
+
+        .cart-total {
+            text-align: right;
+            margin-top: 30px;
+            color: #243729;
+            font-size: 24px;
+        }
+
+        .continue-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 14px 25px;
+            background: #344C38;
+            color: white;
+            text-decoration: none;
+        }
+
+        .empty-cart {
+            background: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        @media(max-width:600px) {
+            .cart-item {
+                flex-wrap: wrap;
+            }
+
+            .cart-page {
+                padding: 40px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Olive<span>Cart.</span></a>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/#categories">Categories</a>
+        <a href="/#products">Shop</a>
+    </nav>
+
+    <a href="{% url 'cart' %}" class="cart-btn">🛒 Cart</a>
+</header>
+
+
+<section class="cart-page">
+
+    <h1>My Shopping Cart</h1>
+
+    {% if cart_items %}
+
+        {% for item in cart_items %}
+
+        <div class="cart-item">
+
+            <img
+                src="{{ item.product.image.url }}"
+                alt="{{ item.product.name }}">
+
+            <div>
+                <h3>{{ item.product.name }}</h3>
+
+                <p>Price: ${{ item.product.price }}</p>
+
+                <p>Subtotal: ${{ item.subtotal }}</p>
+
+                <form method="POST"
+                      action="{% url 'update_cart' item.product.id %}">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="number"
+                        name="quantity"
+                        value="{{ item.quantity }}"
+                        min="1"
+                        max="{{ item.product.stock }}">
+
+                    <button type="submit">
+                        Update
+                    </button>
+
+                </form>
+
+                <form method="POST"
+                      action="{% url 'remove_from_cart' item.product.id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="remove-btn">
+                        Remove
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+        <div class="cart-total">
+            <h2>Total: ${{ total }}</h2>
+        </div>
+
+        <a href="/" class="continue-btn">
+            Continue Shopping
+        </a>
+
+<a href="{% url 'checkout' %}" class="cart-btn">
+    Proceed to Checkout →
+</a>
+
+
+    {% else %}
+
+        <div class="empty-cart">
+            <h2>Your Cart is Empty!</h2>
+            <p>Explore our collection and add your favorite products.</p>
+
+            <a href="/#products" class="continue-btn">
+                Start Shopping
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<footer>
+    <h2>OliveCart.</h2>
+    <p>Bringing elegance to your everyday shopping.</p>
+    <p>© 2026 OliveCart. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

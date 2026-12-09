@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | OliveCart</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F8F5EC;
+            color: #343C32;
+        }
+
+        header {
+            background: #344C38;
+            color: white;
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-family: Georgia, serif;
+            font-size: 28px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 55px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            margin-bottom: 30px;
+        }
+
+        .page-title h1 {
+            font-family: Georgia, serif;
+            color: #243729;
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+
+        .page-title p {
+            color: #777B70;
+            font-size: 14px;
+        }
+
+        .order-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 22px;
+            border: 1px solid #e8e3d7;
+            box-shadow: 0 8px 25px rgba(36, 55, 41, 0.05);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #eee8da;
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+        }
+
+        .order-header h3 {
+            color: #344C38;
+            margin-bottom: 7px;
+        }
+
+        .order-date {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .status {
+            display: inline-block;
+            background: #e8efe5;
+            color: #344C38;
+            padding: 9px 15px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 20px;
+        }
+
+        .order-items h4 {
+            color: #344C38;
+            margin-bottom: 12px;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0ede5;
+            font-size: 14px;
+        }
+
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .total {
+            color: #344C38;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .empty-orders {
+            background: white;
+            padding: 55px 20px;
+            text-align: center;
+            border: 1px solid #e8e3d7;
+        }
+
+        .empty-orders h2 {
+            color: #344C38;
+            font-family: Georgia, serif;
+            margin-bottom: 12px;
+        }
+
+        .shop-btn {
+            display: inline-block;
+            background: #344C38;
+            color: white;
+            text-decoration: none;
+            padding: 13px 25px;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        .shop-btn:hover {
+            background: #B99A5A;
+        }
+
+        footer {
+            background: #243729;
+            color: #E9E5D8;
+            text-align: center;
+            padding: 25px;
+            margin-top: 60px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .page-title h1 {
+                font-size: 30px;
+            }
+
+            .order-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>OliveCart</h2>
+        <a href="{% url 'home' %}">← Back to Shop</a>
+    </header>
+
+    <main class="container">
+
+        <div class="page-title">
+            <h1>My Orders</h1>
+            <p>View your purchases and track your order status.</p>
+        </div>
+
+        {% for order in orders %}
+
+            <div class="order-card">
+
+                <div class="order-header">
+                    <div>
+                        <h3>Order #{{ order.id }}</h3>
+                        <p class="order-date">
+                            Placed on {{ order.created_at|date:"d M Y" }}
+                        </p>
+                    </div>
+
+                    <span class="status">
+                        {{ order.status }}
+                    </span>
+                </div>
+
+                <div class="order-items">
+                    <h4>Products</h4>
+
+                    {% for item in order.items.all %}
+                        <div class="item-row">
+                            <span>
+                                {{ item.product.name }} × {{ item.quantity }}
+                            </span>
+
+                            <strong>
+                                ${% widthratio item.price 1 item.quantity %}
+                            </strong>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="order-footer">
+                    <span class="order-date">
+                        Payment: Cash on Delivery
+                    </span>
+
+                    <span class="total">
+                        Total: ${{ order.total_amount }}
+                    </span>
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-orders">
+                <h2>No Orders Yet</h2>
+                <p>You have not placed any orders yet.</p>
+
+                <a href="{% url 'home' %}" class="shop-btn">
+                    Start Shopping
+                </a>
+            </div>
+
+        {% endfor %}
+
+    </main>
+
+    <footer>
+        © 2026 OliveCart. All Rights Reserved.
+    </footer>
+
+</body>
+</html>

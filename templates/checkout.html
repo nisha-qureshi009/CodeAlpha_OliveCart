@@ -1,0 +1,226 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | OliveCart</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .checkout-container {
+            max-width: 1100px;
+            margin: 60px auto;
+            padding: 0 25px;
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            gap: 35px;
+        }
+
+        .checkout-card, .order-summary {
+            background: white;
+            padding: 35px;
+            border: 1px solid #e8e3d7;
+        }
+
+        .checkout-card h1, .order-summary h2 {
+            font-family: 'Playfair Display', serif;
+            color: #243729;
+            margin-bottom: 25px;
+        }
+
+        .checkout-card label {
+            display: block;
+            color: #344C38;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .checkout-card input, .checkout-card textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #deded3;
+            margin-bottom: 20px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .checkout-card input:focus, .checkout-card textarea:focus {
+            border-color: #7C8A68;
+        }
+
+        .checkout-card textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 16px;
+            background: #344C38;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .checkout-btn:hover {
+            background: #B99A5A;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee8da;
+            font-size: 13px;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            color: #344C38;
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 25px;
+        }
+
+        .error-message {
+            color: #b34b43;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 768px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+                margin: 30px auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a href="{% url 'home' %}" class="logo">
+        Olive<span>Cart.</span>
+    </a>
+
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'cart' %}">Cart</a>
+    </nav>
+
+</header>
+
+
+<div class="checkout-container">
+
+    <!-- CUSTOMER DETAILS -->
+    <div class="checkout-card">
+
+        <p class="tagline">ALMOST THERE</p>
+
+        <h1>Delivery Details</h1>
+
+        {% if error %}
+            <p class="error-message">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <label>Full Name</label>
+            <input type="text"
+                   name="full_name"
+                   placeholder="Enter your full name"
+                   value="{{ request.user.get_full_name }}"
+                   required>
+
+            <label>Email Address</label>
+            <input type="email"
+                   name="email"
+                   placeholder="Enter your email"
+                   value="{{ request.user.email }}"
+                   required>
+
+            <label>Delivery Address</label>
+            <textarea name="address"
+                      placeholder="Enter your complete address"
+                      required></textarea>
+
+            <label>City</label>
+            <input type="text"
+                   name="city"
+                   placeholder="Enter your city"
+                   required>
+
+            <label>Postal Code</label>
+            <input type="text"
+                   name="postal_code"
+                   placeholder="Enter postal code"
+                   required>
+
+            <button type="submit" class="checkout-btn">
+                PLACE ORDER
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- ORDER SUMMARY -->
+    <div class="order-summary">
+
+        <h2>Your Order</h2>
+
+        {% for item in cart_items %}
+
+        <div class="summary-item">
+
+            <span>
+                {{ item.product.name }} × {{ item.quantity }}
+            </span>
+
+            <strong>
+                ${{ item.subtotal }}
+            </strong>
+
+        </div>
+
+        {% endfor %}
+
+        <div class="summary-total">
+
+            <span>Total</span>
+
+            <span>${{ total }}</span>
+
+        </div>
+
+        <p style="color:#85877e; font-size:12px; margin-top:20px;">
+            Payment method: Cash on Delivery
+        </p>
+
+    </div>
+
+</div>
+
+
+<footer>
+    <h2>OliveCart.</h2>
+    <p>Bringing elegance to your everyday shopping.</p>
+    <p class="copyright">© 2026 OliveCart. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

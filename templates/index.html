@@ -1,0 +1,318 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OliveCart | Elegant Shopping Experience</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">
+            Olive<span>Cart.</span>
+        </a>
+
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="#categories">Categories</a>
+            <a href="#products">Shop</a>
+            <a href="#about">About</a>
+        </nav>
+
+        <div class="navbar-actions">
+
+            <a href="{% url 'cart' %}" class="cart-btn">
+                🛒 Cart
+            </a>
+
+            {% if user.is_authenticated %}
+
+                <span class="user-welcome">
+                    Hi, {{ user.username }}
+                </span>
+
+                <a href="{% url 'order_history' %}" class="cart-btn">
+                    My Orders
+                </a>
+
+                <form method="POST"
+                      action="{% url 'logout' %}"
+                      class="logout-form">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="cart-btn">
+                        Logout
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'login' %}" class="cart-btn">
+                    Login
+                </a>
+
+                <a href="{% url 'register' %}" class="cart-btn">
+                    Register
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </header>
+
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <p class="tagline">
+                ELEGANCE IN EVERY DETAIL
+            </p>
+
+            <h1>
+                Discover Your
+                <span>Perfect Style.</span>
+            </h1>
+
+            <p class="description">
+                Explore a carefully selected collection of fashion,
+                beauty, accessories and home essentials.
+                Bring elegance and quality into your everyday life
+                with OliveCart.
+            </p>
+
+            <a href="#products" class="shop-btn">
+                EXPLORE COLLECTION →
+            </a>
+
+        </div>
+
+        <div class="hero-image">
+
+            {% if products %}
+
+                <img src="{{ products.0.image.url }}"
+                     alt="{{ products.0.name }}">
+
+            {% else %}
+
+                <div class="no-image">
+                    Discover the OliveCart Collection
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- CATEGORIES SECTION -->
+    <section class="categories" id="categories">
+
+        <p class="tagline">EXPLORE OUR COLLECTION</p>
+
+        <h2>Shop By Category</h2>
+
+        <div class="category-grid">
+
+            <div class="category-card">
+                <span>✦</span>
+                <h3>Fashion</h3>
+            </div>
+
+            <div class="category-card">
+                <span>✧</span>
+                <h3>Beauty</h3>
+            </div>
+
+            <div class="category-card">
+                <span>◇</span>
+                <h3>Accessories</h3>
+            </div>
+
+            <div class="category-card">
+                <span>⌂</span>
+                <h3>Home Decor</h3>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PRODUCTS SECTION -->
+    <section class="products" id="products">
+
+        <p class="tagline">HANDPICKED FOR YOU</p>
+
+        <h2>Our Latest Products</h2>
+
+        <div class="product-grid">
+
+            {% for product in products %}
+
+                <div class="product-card">
+
+                    <div class="product-image">
+
+                        {% if product.image %}
+
+                            <img src="{{ product.image.url }}"
+                                 alt="{{ product.name }}">
+
+                        {% else %}
+
+                            <div class="no-image">
+                                No Image Available
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="product-info">
+
+                        <span class="product-category">
+                            {{ product.category }}
+                        </span>
+
+                        <h3>
+                            <a href="{% url 'product_detail' product.id %}"
+                               style="color: inherit; text-decoration: none;">
+
+                                {{ product.name }}
+
+                            </a>
+                        </h3>
+
+                        <p class="product-description">
+                            {{ product.description }}
+                        </p>
+
+                        <p class="product-price">
+                            ${{ product.price }}
+                        </p>
+
+                        {% if product.stock > 0 %}
+
+                            <p class="stock">
+                                ✓ In Stock: {{ product.stock }}
+                            </p>
+
+                            <form method="POST"
+                                  action="{% url 'add_to_cart' product.id %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="add-cart-btn">
+                                    ADD TO CART +
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <p class="stock">
+                                Currently Out of Stock
+                            </p>
+
+                            <button class="add-cart-btn" disabled>
+                                OUT OF STOCK
+                            </button>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-products">
+
+                    <h3>No Products Available</h3>
+
+                    <p>
+                        Our collection is being updated.
+                        Please visit again soon!
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ABOUT SECTION -->
+    <section class="about-section" id="about">
+
+        <p class="tagline">ABOUT OLIVECART</p>
+
+        <h2>Shopping With Elegance</h2>
+
+        <p>
+            At OliveCart, we believe shopping should be simple,
+            enjoyable and inspiring. Our collection brings together
+            carefully selected products across fashion, beauty,
+            accessories and home essentials.
+
+            We are committed to making your shopping experience
+            convenient, elegant and memorable.
+        </p>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <h2>OliveCart.</h2>
+
+        <p>
+            Elegance, Quality & Style — All in One Place.
+        </p>
+
+        <div class="footer-links">
+
+            <a href="{% url 'home' %}">Home</a>
+
+            <a href="#products">Products</a>
+
+            <a href="{% url 'cart' %}">Cart</a>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'order_history' %}">
+                    My Orders
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <p class="copyright">
+            © 2026 OliveCart. All Rights Reserved.
+        </p>
+
+    </footer>
+
+</body>
+</html>

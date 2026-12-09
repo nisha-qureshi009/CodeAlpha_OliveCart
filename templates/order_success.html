@@ -1,0 +1,226 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed | OliveCart</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F8F5EC;
+            color: #343C32;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 15px;
+        }
+
+        .success-card {
+            background: white;
+            width: 100%;
+            max-width: 650px;
+            padding: 45px;
+            text-align: center;
+            border: 1px solid #e8e3d7;
+            box-shadow: 0 12px 35px rgba(36, 55, 41, 0.08);
+        }
+
+        .success-icon {
+            width: 75px;
+            height: 75px;
+            background: #e8efe5;
+            color: #344C38;
+            border-radius: 50%;
+            font-size: 40px;
+            line-height: 75px;
+            margin: 0 auto 20px;
+        }
+
+        h1 {
+            color: #344C38;
+            font-family: Georgia, serif;
+            font-size: 34px;
+            margin-bottom: 12px;
+        }
+
+        .message {
+            color: #777B70;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .order-number {
+            background: #F8F5EC;
+            padding: 15px;
+            margin-bottom: 25px;
+            color: #344C38;
+            font-weight: bold;
+        }
+
+        .details {
+            text-align: left;
+            border-top: 1px solid #e8e3d7;
+            border-bottom: 1px solid #e8e3d7;
+            padding: 22px 0;
+            margin-bottom: 25px;
+        }
+
+        .details h2 {
+            font-family: Georgia, serif;
+            color: #344C38;
+            font-size: 22px;
+            margin-bottom: 18px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin: 12px 0;
+            font-size: 14px;
+        }
+
+        .detail-row span:first-child {
+            color: #777B70;
+        }
+
+        .items {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .items h3 {
+            color: #344C38;
+            margin-bottom: 12px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee8da;
+            font-size: 14px;
+        }
+
+        .total {
+            color: #344C38;
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .home-btn {
+            display: inline-block;
+            margin-top: 25px;
+            background: #344C38;
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            transition: 0.3s;
+        }
+
+        .home-btn:hover {
+            background: #B99A5A;
+        }
+
+        @media(max-width: 500px) {
+            .success-card {
+                padding: 28px 18px;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="success-card">
+
+        <div class="success-icon">✓</div>
+
+        <h1>Order Confirmed!</h1>
+
+        <p class="message">
+            Thank you for shopping with OliveCart.
+            Your order has been placed successfully.
+        </p>
+
+        <div class="order-number">
+            Order ID: #{{ order.id }}
+        </div>
+
+        <div class="details">
+
+            <h2>Order Details</h2>
+
+            <div class="detail-row">
+                <span>Customer</span>
+                <strong>{{ order.full_name }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Email</span>
+                <strong>{{ order.email }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Order Date</span>
+                <strong>{{ order.created_at|date:"d M Y" }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Order Status</span>
+                <strong>{{ order.status }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Payment Method</span>
+                <strong>Cash on Delivery</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Delivery Address</span>
+                <strong>{{ order.address }}, {{ order.city }}</strong>
+            </div>
+
+        </div>
+
+        <div class="items">
+
+            <h3>Items Ordered</h3>
+
+            {% for item in order.items.all %}
+                <div class="item">
+                    <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                    <strong>${{ item.price }}</strong>
+                </div>
+            {% endfor %}
+
+        </div>
+
+        <div class="total">
+            Total: ${{ order.total_amount }}
+        </div>
+
+        <a href="{% url 'home' %}" class="home-btn">
+            Continue Shopping →
+        </a>
+
+    </div>
+
+</body>
+</html>
